@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>🎁 Sorpresa de Viaje 🎁</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-600 flex items-center justify-center text-white">
+
+<div class="max-w-3xl w-full p-6 bg-white/10 backdrop-blur rounded-3xl shadow-2xl">
+
+  <!-- INICIO -->
+  <div id="start" class="text-center space-y-6">
+    <h1 class="text-5xl font-extrabold">🎁 ¡Sorpresa! 🎁</h1>
+    <p class="text-xl">Un juego para descubrir vuestro próximo viaje ✈️💖</p>
+    <button id="btnStart" class="px-8 py-4 bg-yellow-400 text-purple-900 font-bold rounded-full text-xl">🚀 Empezar</button>
+  </div>
+
+  <!-- JUEGO -->
+  <div id="game" class="hidden space-y-6">
+    <div class="flex justify-between items-center">
+      <h2 id="title" class="text-3xl font-bold"></h2>
+      <div class="text-2xl">⏳ <span id="time">30</span>s</div>
+    </div>
+
+    <div class="flex flex-col md:flex-row gap-6 items-center">
+      <div id="emoji" class="text-8xl">🏰</div>
+      <p id="clue" class="text-2xl"></p>
+    </div>
+
+    <input id="answer" class="w-full p-3 rounded-xl text-black text-lg" placeholder="¿Qué ciudad es? 🤔">
+
+    <div class="flex gap-4">
+      <button id="btnCheck" class="flex-1 py-3 bg-green-400 text-green-900 font-bold rounded-xl">✅ Proponer</button>
+      <button id="btnNext" class="flex-1 py-3 bg-blue-400 text-blue-900 font-bold rounded-xl">➡️ Siguiente</button>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div id="end" class="hidden text-center space-y-6">
+    <h1 class="text-5xl font-extrabold">🎉 ¡Viaje Revelado! 🎉</h1>
+    <p class="text-3xl">✈️ Toulouse · Carcassonne · Perpiñán 🇫🇷</p>
+    <p class="text-xl">Prepara la maleta 🧳❤️</p>
+  </div>
+
+</div>
+
+<script>
+// ⚠️ JS MUY SIMPLE Y ROBUSTO
+
+const cities = [
+  { name: 'toulouse', emoji: '🚀', clues: [
+    'Aquí se construyen aviones ✈️',
+    'Tecnología y ciencia por todas partes 🧠',
+    'Ciudad de color rosado 🎨',
+    'Un gran río la cruza 🌊',
+    'La Ville Rose 🌹'
+  ]},
+  { name: 'carcassonne', emoji: '🏰', clues: [
+    'Parece un cuento medieval 📖',
+    'Murallas impresionantes ⚔️',
+    'Una gran fortaleza 🛡️',
+    'No es un decorado 😮',
+    'Ciudadela medieval famosa 🏰'
+  ]},
+  { name: 'perpiñán', emoji: '🌞', clues: [
+    'Cerca del mar y la montaña 🏖️⛰️',
+    'Mezcla cultural 🌍',
+    'Mucho sol ☀️',
+    'Muy catalana 💃',
+    'Cerca de España 🇪🇸'
+  ]}
+];
+
+let city = 0;
+let clue = 0;
+let time = 30;
+let interval;
+
+const start = document.getElementById('start');
+const game = document.getElementById('game');
+const end = document.getElementById('end');
+
+const title = document.getElementById('title');
+const clueText = document.getElementById('clue');
+const emoji = document.getElementById('emoji');
+const timeEl = document.getElementById('time');
+const answer = document.getElementById('answer');
+
+// BOTONES
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  start.classList.add('hidden');
+  game.classList.remove('hidden');
+  load();
+});
+
+document.getElementById('btnCheck').addEventListener('click', () => {
+  if (answer.value.toLowerCase().includes(cities[city].name)) {
+    alert('🎉 ¡Correcto!');
+    nextCity();
+  } else {
+    alert('😜 No es correcto');
+  }
+});
+
+document.getElementById('btnNext').addEventListener('click', nextClue);
+
+function load() {
+  clearInterval(interval);
+  time = 30;
+  timeEl.textContent = time;
+
+  title.textContent = `Ciudad ${city + 1} · Pista ${clue + 1}`;
+  clueText.textContent = cities[city].clues[clue];
+  emoji.textContent = cities[city].emoji;
+  answer.value = '';
+
+  interval = setInterval(() => {
+    time--;
+    timeEl.textContent = time;
+    if (time === 0) clearInterval(interval);
+  }, 1000);
+}
+
+function nextClue() {
+  clue++;
+  if (clue === 5) nextCity();
+  else load();
+}
+
+function nextCity() {
+  clue = 0;
+  city++;
+  if (city === cities.length) {
+    game.classList.add('hidden');
+    end.classList.remove('hidden');
+  } else load();
+}
+</script>
+
+</body>
+</html>
